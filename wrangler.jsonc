@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "portfolio-fotografia",
+  "compatibility_date": "2026-11-15",
+  "compatibility_flags": ["nodejs_compat"],
+
+  "vars": {
+    // Dominio público del bucket R2 (Custom Domain en el bucket)
+    "PUBLIC_R2_URL": "https://img.tudominio.com",
+    "R2_BUCKET_NAME": "portfolio-fotos",
+    // Cloudflare Access: <team>.cloudflareaccess.com
+    "ACCESS_TEAM_DOMAIN": "https://TU-TEAM.cloudflareaccess.com",
+    // Application Audience (AUD) Tag de la app de Access
+    "ACCESS_AUD": "REEMPLAZAR_AUD"
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "portfolio-db",
+      "database_id": "REEMPLAZAR_CON_ID_DE_D1"
+    }
+  ],
+
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      "bucket_name": "portfolio-fotos"
+    }
+  ]
+
+  // Secrets (NO van acá):
+  //   wrangler secret put R2_ACCOUNT_ID
+  //   wrangler secret put R2_ACCESS_KEY_ID
+  //   wrangler secret put R2_SECRET_ACCESS_KEY
+}

@@ -1,0 +1,7 @@
+# Copiar a .dev.vars para desarrollo local
+R2_ACCOUNT_ID=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+R2_ACCESS_KEY_ID=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+R2_SECRET_ACCESS_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+# En local no hay Cloudflare Access: esto saltea el login. NUNCA en producción.
+DEV_BYPASS_AUTH=true
+DEV_USER_EMAIL=dev@localhost

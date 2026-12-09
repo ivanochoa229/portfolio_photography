@@ -1,0 +1,35 @@
+---
+import { env } from "cloudflare:workers";
+import Base from "../layouts/Base.astro";
+import { listAlbums } from "../lib/db";
+import { imageUrls } from "../lib/r2";
+
+const albums = (await listAlbums(env.DB, true)).filter((a) => a.photo_count > 0);
+Astro.response.headers.set("Cache-Control", "public, max-age=60");
+---
+<Base>
+  {albums.length === 0 && <p class="empty">Pronto habrá trabajos acá.</p>}
+  <section class="albums">
+    {albums.map((a, i) => {
+      const img = a.cover_key ? imageUrls(env.PUBLIC_R2_URL, a.cover_key) : null;
+      return (
+        <a class="album-card" href={`/album/${a.slug}`}>
+          <div class="frame" style={a.cover_lqip ? `background-image:url(${a.cover_lqip})` : undefined}>
+            {img && (
+              <img
+                src={img.md}
+                srcset={img.srcset}
+                sizes="(max-width: 700px) 100vw, 33vw"
+                alt={a.title}
+                loading={i < 3 ? "eager" : "lazy"}
+                decoding="async"
+              />
+            )}
+          </div>
+          <h2>{a.title}</h2>
+          <p>{a.photo_count} {a.photo_count === 1 ? "foto" : "fotos"}</p>
+        </a>
+      );
+    })}
+  </section>
+</Base>

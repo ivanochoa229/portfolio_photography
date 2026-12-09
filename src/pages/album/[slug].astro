@@ -1,0 +1,64 @@
+---
+import { env } from "cloudflare:workers";
+import Base from "../../layouts/Base.astro";
+import { getAlbumBySlug, listPhotos } from "../../lib/db";
+import { imageUrls } from "../../lib/r2";
+
+const album = await getAlbumBySlug(env.DB, Astro.params.slug ?? "");
+if (!album || !album.published) return new Response("No encontrado", { status: 404 });
+
+const photos = await listPhotos(env.DB, album.id);
+Astro.response.headers.set("Cache-Control", "public, max-age=60");
+const og = photos[0] ? imageUrls(env.PUBLIC_R2_URL, photos[0].base_key).md : undefined;
+---
+<Base title={album.title} description={album.description ?? undefined} image={og}>
+  <header class="album-head">
+    <h1>{album.title}</h1>
+    {album.description && <p>{album.description}</p>}
+  </header>
+
+  <div class="gallery" id="gallery">
+    {photos.map((p, i) => {
+      const img = imageUrls(env.PUBLIC_R2_URL, p.base_key);
+      return (
+        <a
+          href={img.lg}
+          data-pswp-width={p.width}
+          data-pswp-height={p.height}
+          style={p.lqip ? `background-image:url(${p.lqip})` : undefined}
+        >
+          <img
+            src={img.md}
+            srcset={img.srcset}
+            sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw"
+            width={p.width}
+            height={p.height}
+            alt={p.title ?? `${album.title} — foto ${i + 1}`}
+            loading={i < 6 ? "eager" : "lazy"}
+            decoding="async"
+          />
+        </a>
+      );
+    })}
+  </div>
+</Base>
+
+<script>
+  import PhotoSwipeLightbox from "photoswipe/lightbox";
+  import "photoswipe/style.css";
+
+  // Fade-in al cargar (sobre el placeholder blur)
+  document.querySelectorAll<HTMLImageElement>("#gallery img").forEach((img) => {
+    if (img.complete) img.classList.add("loaded");
+    else img.addEventListener("load", () => img.classList.add("loaded"), { once: true });
+  });
+
+  const lightbox = new PhotoSwipeLightbox({
+    gallery: "#gallery",
+    children: "a",
+    pswpModule: () => import("photoswipe"),
+    bgOpacity: 0.96,
+    showHideAnimationType: "fade",
+  });
+  lightbox.init();
+</script>

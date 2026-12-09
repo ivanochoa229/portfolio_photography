@@ -1,0 +1,30 @@
+{
+  "name": "portfolio-fotografia",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro build && wrangler dev",
+    "deploy": "astro build && wrangler deploy",
+    "db:init:local": "wrangler d1 execute portfolio-db --local --file=./schema.sql",
+    "db:init:remote": "wrangler d1 execute portfolio-db --remote --file=./schema.sql",
+    "check": "astro check",
+    "types": "wrangler types"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^14.4.10",
+    "astro": "^7.4.14",
+    "aws4fetch": "^1.0.20",
+    "browser-image-compression": "^2.0.2",
+    "jose": "^6.3.1",
+    "photoswipe": "^5.4.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@cloudflare/workers-types": "^5.20261207.1",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.172.1"
+  }
+}
